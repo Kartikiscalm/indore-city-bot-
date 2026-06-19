@@ -101,7 +101,6 @@ def get_indore_traffic():
     lat = geo_data[0]["lat"]
     lon = geo_data[0]["lon"]
     
-    # Get traffic data from TomTom
     traffic_response = requests.get(traffic_url, params={
         "key": tomtom_trafic_api_key,
         "point": f"{lat},{lon}"
