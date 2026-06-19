@@ -9,7 +9,7 @@ Indore City Bot is a command-line AI assistant for Indore city queries. The repo
 | Main purpose | Answers using live weather, traffic, and event APIs. | Answers using live APIs plus stored Indore knowledge from a PDF. |
 | Knowledge source | Groq LLM and API responses only. | Groq LLM, API responses, and Qdrant vector search. |
 | Tools used | Weather, traffic, events. | Weather, traffic, events, PDF knowledge search. |
-| Extra files | `main.py`, `req.txt`, `logging.txt`. | Adds `rag.py`, `indore_knowledge_1.pdf`, and `qdrant_storage/`. |
+| Extra files | `main.py`, `requirements.txt`, `logging.txt`. | Adds `rag.py`, `indore_knowledge_1.pdf`, and `qdrant_storage/`. |
 | Setup complexity | Lower; no vector database required. | Higher; requires Qdrant and RAG indexing. |
 | Output quality | Good for current live data. | Better for contextual answers such as routes, rush hours, rain impact, and known traffic-prone areas. |
 
@@ -36,33 +36,10 @@ cd indore_city_bot
 
 python -m venv .venv
 source .venv/bin/activate
-pip install -r req.txt
+pip install -r requirements.txt
 ```
 
-For the `with_rag` branch, install the RAG dependencies if they are not already installed:
-
-```bash
-pip install langchain-huggingface langchain-qdrant qdrant-client pypdf sentence-transformers
-```
-
-## Run `without_rag`
-
-```bash
-git checkout without_rag
-source .venv/bin/activate
-python main.py
-```
-
-Expected terminal output:
-
-```text
-Enter: how is the weather and traffic in indore
-
-Bot: The current weather and traffic details for Indore are fetched from live APIs and returned as a clear response.
-
-Enter: exit
-Conversation saved to logging.txt
-```
+`req.txt` is the smaller dependency file from the earlier branch. Use `requirements.txt` for the complete setup.
 
 ## Run `with_rag`
 
