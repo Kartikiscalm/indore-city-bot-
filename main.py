@@ -1,13 +1,17 @@
 from langchain_core.messages import HumanMessage, AIMessage, BaseMessage, SystemMessage, ToolMessage
 from langchain_groq import ChatGroq
 from typing import TypedDict, Annotated, Sequence
-from operator import add as add_messages
+from langgraph.graph.message import add_messages
 from langgraph.graph import StateGraph , START , END
 from langchain_core.tools import tool
 from langgraph.prebuilt import ToolNode
 from dotenv import load_dotenv
 import os
 import requests
+
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_qdrant import QdrantVectorStore 
+
 load_dotenv()
 
 llm = ChatGroq(model="llama-3.3-70b-versatile", api_key=os.getenv("llm_apikey"), temperature=0)
@@ -16,6 +20,19 @@ llm_apikey = os.getenv("llm_apikey")
 open_weather_api_key = os.getenv("open_weather_api_key")
 tomtom_trafic_api_key = os.getenv("tomtom_trafic_api_key")
 ticktoken_events_api_key = os.getenv("ticktoken_events_api_key")
+
+
+
+embedder = HuggingFaceEmbeddings(
+    model_name="sentence-transformers/all-MiniLM-L6-v2"
+)
+vector_store = QdrantVectorStore.from_existing_collection(
+    embedding=embedder,
+    url="http://localhost:6333",
+    collection_name="indore_knowledge"
+)
+retriever = vector_store.as_retriever(search_kwargs={"k": 3})
+print("db connected")
 
 
 @tool
@@ -166,8 +183,21 @@ def get_indore_events():
 
     return result
 
+@tool
+def search_indore_knowledge(query: str):
+    """
+    searches the indore knowledge base pdf for info about indore.
+    things like which areas have heavy traffic, how rain affects roads,
+    event venues, rush hours etc. call this along with the other tools
+    so the llm can give a better answer using both live data and stored knowledge.
+    """
+    results = retriever.invoke(query)
 
-tools = [get_indore_weather, get_indore_traffic, get_indore_events]
+    final = "\n\n".join([doc.page_content for doc in results])   #extract the txt then makes chunks, then gives a big string to llm as "final"
+    return final
+
+
+tools = [get_indore_weather, get_indore_traffic, get_indore_events, search_indore_knowledge]
 
 llm = llm.bind_tools(tools)
 
@@ -186,7 +216,30 @@ def main(state: AgentState) -> AgentState:
     returns:
         AgentState: updated state with the llm response added to the messages list
     """
-    system_prompt = SystemMessage(content="you are an indore city assistant. help the user with current traffic conditions, weather and upcoming events in indore. use the available tools to get this data and give a clear answer.")
+
+    #edited system prompt for rag, pehele it recieves data from llm and then rag, fir it combines the result
+    system_prompt = SystemMessage(content="""
+    you are an assistant who knows everything about indore city.
+
+    if the user says something casual like "hello", "hi", "how are you", "thanks" etc,
+    just reply normally like a normal person would. dont call any tools for greetings.
+
+    only call the tools when the user is actually asking about indore, like traffic,
+    weather, events, roads etc. in that case call all four tools:
+
+    - get_indore_weather : to check whats the weather like right now
+    - get_indore_traffic : to see how fast or slow the traffic is moving
+    - get_indore_events : to check if there is any event going on today
+    - search_indore_knowledge : to get background knowledge about indore like which 
+    areas are usually bad for traffic, how rain affects certain roads etc
+
+    once you have all the data from these tools, give one combined answer.
+    dont just dump the raw numbers, explain it like you are telling a friend.
+    like if its raining and traffic is slow near vijay nagar, say something like
+    "its raining right now and vijay nagar is already a nightmare during evenings, so probably avoid that area"
+
+    always end with what the person should actually do, like avoid a road, leave early, take a different route etc.
+    """)
 
     all_messages = [system_prompt] + list(state["messages"])
     response = llm.invoke(all_messages)

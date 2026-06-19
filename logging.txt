@@ -1,0 +1,22 @@
+Your Conversation Log:
+You: hello
+AI: Hello, how's it going?
+
+You: tell me a joke
+AI: Why couldn’t the bicycle stand up by itself? Because it was two-tired.
+
+You: hahaha
+AI: Glad I could make you laugh!
+
+You: how is the weather and traffic in indore
+AI: 
+
+AI: 
+
+AI: The current weather in Indore is partly cloudy with a temperature of 30.5 degrees Celsius. The traffic is moving at a normal pace with a current speed of 30 km/h. There are no events happening in Indore today. 
+
+Considering the weather and traffic conditions, it's a good idea to plan your route in advance to avoid any potential congestion. Since it's not raining, the roads near Rajwada and old city areas should be clear. However, it's always a good idea to avoid Geeta Bhawan Square, especially during school hours, and AB Road, which is usually busy throughout the day. 
+
+To make the most of your day, try to avoid traveling during peak hours, and consider using alternative routes to reach your destination. Enjoy your day in Indore!
+
+End of Conversation
