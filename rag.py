@@ -44,7 +44,7 @@ print("collection created")
 QdrantVectorStore.from_documents(
     documents=chunks,
     embedding=embedder,
-    url="http://localhost:6333",
+    url="http://localhost:6333",                    #docker run -p 6333:6333 -v "$(pwd)/qdrant_storage:/qdrant/storage:z" qdrant/qdrant, for running docker 
     collection_name="indore_knowledge"
 )
 
